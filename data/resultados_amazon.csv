@@ -1,0 +1,13 @@
+asin,titulo,precio_actual,precio_anterior,descuento_pct,calificacion,opiniones,comprados_mes,prime,envio_gratis,patrocinado,enlace,herramienta,fuente
+B0C1HGKNG7,JBL Tune 520BT - Auriculares inalámbricos…,59.95,,,4.6,16400,50,False,True,False,https://www.amazon.com/dp/B0C1HGKNG7,BeautifulSoup,en vivo
+B0GHY4PR3N,JBL Tune 530BT - Auriculares inalámbricos con…,39.95,59.95,33,4.3,200,2000,False,True,False,https://www.amazon.com/dp/B0GHY4PR3N,BeautifulSoup,en vivo
+B0D9KX6Z65,JBL JBLT520BTBLUAM-Z Tune 520BT Auriculares…,34.44,,,4.6,714,200,False,True,False,https://www.amazon.com/dp/B0D9KX6Z65,BeautifulSoup,en vivo
+B0CQ1HP3RX,JBL Tune 520BT - Auriculares inalámbricos en…,,,,4.6,16400,50,False,False,False,https://www.amazon.com/dp/B0CQ1HP3RX,BeautifulSoup,en vivo
+B0CGMV5TMR,JBL Tune 520BT - Auriculares inalámbricos en…,,,,4.6,16400,50,False,False,False,https://www.amazon.com/dp/B0CGMV5TMR,BeautifulSoup,en vivo
+B0D9KS8RNN,JBL JBLT520BTWHTAM-Z Tune 520BT Auriculares…,29.0,59.95,52,4.6,714,200,False,True,False,https://www.amazon.com/dp/B0D9KS8RNN,BeautifulSoup,en vivo
+B0CTBCDD6D,JBL Tune 720BT - Auriculares inalámbricos con…,89.95,,,4.5,15800,4000,False,True,False,https://www.amazon.com/dp/B0CTBCDD6D,BeautifulSoup,en vivo
+B0GHY652MM,JBL Tune 530BT - Auriculares Bluetooth en la…,39.95,59.95,33,4.3,200,500,False,True,False,https://www.amazon.com/dp/B0GHY652MM,BeautifulSoup,en vivo
+B08WM298TV,JBL Tune 510BT - Auriculares Bluetooth con…,49.95,,,4.5,94300,500,False,True,False,https://www.amazon.com/dp/B08WM298TV,BeautifulSoup,en vivo
+B08WM3LJQB,JBL Tune 510BT: Auriculares inalámbricos con…,36.72,38.54,5,4.6,8300,500,False,True,False,https://www.amazon.com/dp/B08WM3LJQB,BeautifulSoup,en vivo
+B0H5SRR9H9,JBL Tune 520BT - Auriculares inalámbricos en…,44.99,,,5.0,4,,False,True,False,https://www.amazon.com/dp/B0H5SRR9H9,BeautifulSoup,en vivo
+B0BS1RT9S2,Sony WH-CH520 - Auriculares inalámbricos Bluetooth…,38.0,69.99,46,4.4,36200,10000,False,True,False,https://www.amazon.com/dp/B0BS1RT9S2,BeautifulSoup,en vivo
