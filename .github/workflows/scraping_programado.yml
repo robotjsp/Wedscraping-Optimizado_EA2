@@ -1,0 +1,106 @@
+# =====================================================================
+# Scraping programado
+# Cada miércoles a las 7:00 p. m. de Colombia ejecuta el pipeline de
+# scraping, guarda los datos y el historial en el repositorio y vuelve a
+# desplegar el tablero. Se detiene solo después del 9 de diciembre de 2026.
+# =====================================================================
+name: Scraping programado
+
+on:
+  schedule:
+    - cron: "0 0 * * 4"           # Jueves 00:00 UTC = miércoles 7:00 p. m. en Colombia (UTC-5)
+  workflow_dispatch:              # Botón "Run workflow" para ejecutarlo a mano
+    inputs:
+      producto:
+        description: "Producto a buscar en Amazon"
+        required: false
+        default: "JBL Tune 520BT"
+
+permissions:
+  contents: write                 # Para guardar (commit + push) los datos nuevos con GITHUB_TOKEN
+  actions: write                  # Para lanzar el workflow de CD al terminar
+
+concurrency:
+  group: scraping                 # Nunca dos scrapings a la vez
+  cancel-in-progress: false
+
+env:                              # Variables de entorno: se leen en src/scraper/config.py
+  PRODUCTO: ${{ inputs.producto || vars.PRODUCTO || 'JBL Tune 520BT' }}   # 1) botón, 2) variable del repo, 3) valor fijo
+  FECHA_LIMITE: ${{ vars.FECHA_LIMITE || '2026-12-09' }}
+  ORIGEN: GitHub Actions
+  PAUSA_SEGUNDOS: "3"
+  PYTHONPATH: src
+
+jobs:
+  scraping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Validar fecha límite
+        id: fecha
+        run: |
+          HOY=$(date -u +%Y-%m-%d)
+          if [[ "$HOY" > "$FECHA_LIMITE" ]]; then
+            echo "::notice::La programación terminó el $FECHA_LIMITE. No se ejecuta el scraping."
+            echo "vigente=false" >> "$GITHUB_OUTPUT"      # Los pasos siguientes se saltan, sin marcar error
+          else
+            echo "Dentro del plazo (hoy $HOY, límite $FECHA_LIMITE)."
+            echo "vigente=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Instalar Python
+        if: steps.fecha.outputs.vigente == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar dependencias
+        if: steps.fecha.outputs.vigente == 'true'
+        run: pip install -r requirements.txt
+
+      - name: Ejecutar el pipeline de scraping
+        id: pipeline
+        if: steps.fecha.outputs.vigente == 'true'
+        run: python scripts/ejecutar_scraping.py          # Si Amazon bloquea, termina bien y lo deja en el historial
+
+      - name: Guardar el registro (log) como artefacto
+        if: always() && steps.fecha.outputs.vigente == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: pipeline-log-${{ github.run_number }}
+          path: logs/pipeline.log
+          if-no-files-found: ignore
+
+      - name: Guardar datos e historial en el repositorio
+        id: commit
+        if: steps.fecha.outputs.vigente == 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/
+          if git diff --cached --quiet; then
+            echo "Sin cambios en data/."
+            echo "hubo_cambios=false" >> "$GITHUB_OUTPUT"
+          else
+            git commit -m "auto(data): scraping programado - estado ${{ steps.pipeline.outputs.estado }}"
+            git push                                        # Usa GITHUB_TOKEN: no hace falta un token personal
+            echo "hubo_cambios=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Volver a desplegar el tablero
+        if: steps.commit.outputs.hubo_cambios == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run cd.yml --ref main                # Un push hecho con GITHUB_TOKEN no dispara otros workflows
+
+      - name: Resumen
+        if: always()
+        run: |
+          echo "### Scraping programado" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Producto: $PRODUCTO" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Vigente: ${{ steps.fecha.outputs.vigente }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Estado del pipeline: ${{ steps.pipeline.outputs.estado || 'no se ejecutó' }}" >> "$GITHUB_STEP_SUMMARY"
+          echo "- Datos guardados: ${{ steps.commit.outputs.hubo_cambios || 'false' }}" >> "$GITHUB_STEP_SUMMARY"

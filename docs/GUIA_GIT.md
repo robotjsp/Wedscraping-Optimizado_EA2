@@ -1,112 +1,123 @@
-# Guía paso a paso: Git, GitHub, pull requests y despliegue
+# Guía de Git y GitHub: versión 2.0.0 (Evidencia 3)
 
-Esta guía es el registro de cómo se construyó el repositorio. Los comandos se escriben en **Git Bash** (Windows) o en la terminal (Mac/Linux), dentro de la carpeta del proyecto.
+Comandos para llevar el proyecto a la versión 2.0.0 en el repositorio `robotjsp/Wedscraping-Optimizado_EA2`, con ramas y pull requests. Están escritos para la **terminal de VS Code en Mac**: los mismos comandos sirven en Git Bash de Windows.
 
-> Donde diga `TU_USUARIO`, escribe tu usuario de GitHub.
+**Flujo de ramas:** `feature/*` → pull request → `develop` → pull request de release → `main` → despliegue automático.
+
+**Convención de commits** (Conventional Commits): `feat:` funcionalidad, `test:` pruebas, `ci:`/`cd:` pipelines, `build:` Docker, `docs:` documentación, `auto(data):` commits del robot.
+
+---
 
 ## Paso 0. Preparar
-1. Instala Git: https://git-scm.com/downloads (en Windows deja todas las opciones por defecto).
-2. Descomprime el proyecto. Abre `README.md` con el Bloc de notas, usa **Reemplazar** para cambiar `TU_USUARIO` por tu usuario de GitHub y guarda.
-3. En GitHub: botón **New repository** → nombre `amazon-scraper-jbl` → **Public** → **no** marques README, .gitignore ni licencia → **Create repository**.
-4. En la carpeta del proyecto: clic derecho → **Open Git Bash here**.
-
-## Paso 1. Primer commit en `main` y rama `develop`
+1. Descomprime `Wedscraping-Optimizado_EA3.zip` en **Descargas**. Queda la carpeta `~/Downloads/proyecto-ea3`.
+2. En VS Code abre la carpeta de **tu repositorio**, la que ya está conectada con GitHub, y abre la terminal con **Ctrl + `**.
+3. Actualiza `main`, crea `develop` y copia la versión nueva encima, sin tocar la carpeta `.git`:
 ```bash
-git config --global user.name "Josue Sanmartín Polo"         # Tu nombre en los commits
-git config --global user.email "TU_CORREO_DE_GITHUB"          # El correo de tu cuenta de GitHub
-git init -b main                                              # Crea el repositorio local con la rama main
-git add README.md .gitignore                                  # Elige los archivos del primer commit
-git commit -m "docs: agrega README inicial y .gitignore"      # Guarda el cambio con un mensaje claro
-git remote add origin https://github.com/TU_USUARIO/amazon-scraper-jbl.git   # Conecta con GitHub
-git push -u origin main                                       # Sube main (la primera vez pide iniciar sesión)
-git checkout -b develop                                       # Crea la rama de integración
-git push -u origin develop                                    # La sube a GitHub
+git checkout main
+git pull
+git checkout -B develop                               # Crea (o reinicia) la rama de integración desde main
+git push -u origin develop
+rsync -a --exclude .git ~/Downloads/proyecto-ea3/ ./  # Copia todos los archivos nuevos, incluidos los ocultos
+git status                                            # Verás archivos modificados y nuevos (todavía sin commit)
 ```
 
-## Cómo se hace cada pull request (se repite en los pasos 2 a 6)
-1. Después del `git push` de la rama, entra a tu repositorio en GitHub: aparece el botón amarillo **Compare & pull request**.
-2. Revisa que diga **base: develop ← compare: (tu rama)**.
-3. Escribe el título (el que indica cada paso) y una descripción corta → **Create pull request**.
-4. Desde el paso 3, espera a que aparezca el ✅ verde de **CI**. Si sale ❌, abre *Details* para ver el error.
-5. **Merge pull request** → **Confirm merge**.
-6. En Git Bash, actualiza `develop`:
+## Cómo se hace cada pull request (pasos 1 a 5)
+Después de cada `git push -u origin <rama>`:
+1. En GitHub haz clic en **Compare & pull request** y revisa que diga **base: develop**.
+2. Pon el título indicado y haz clic en **Create pull request**.
+3. Espera el ✅ de **CI** (1 a 2 minutos). Si sale ❌, entra a *Details* para ver el error.
+4. Haz clic en **Merge pull request** → **Confirm merge**.
+5. En la terminal, actualiza `develop`:
 ```bash
 git checkout develop
 git pull
 ```
 
-## Paso 2. PR #1: limpieza de datos
+## Paso 1. PR #1: pruebas e integración continua
 ```bash
-git checkout -b feature/limpieza-datos
-git add pyproject.toml requirements.txt requirements-dev.txt src/scraper/__init__.py src/scraper/limpieza.py tests/test_limpieza.py
-git commit -m "feat: agrega funciones de limpieza de datos con pruebas"
-git push -u origin feature/limpieza-datos
+git checkout -b feature/pruebas-ci
+git rm --cached --ignore-unmatch src/.DS_Store                     # Quita el archivo de sistema del Mac
+git add .gitignore pyproject.toml requirements-dev.txt tests/test_limpieza.py tests/test_parser.py tests/test_analisis_reporte.py tests/fixtures/amazon_busqueda_muestra.html tests/fixtures/resultados_ea1.csv
+git commit -m "test: agrega pruebas automatizadas con datos de muestra fijos"
+git add .github/workflows/ci.yml .github/pull_request_template.md
+git commit -m "ci: agrega integración continua con ruff y pytest en tres versiones de Python"
+git push -u origin feature/pruebas-ci
 ```
-Pull request: **"Funciones de limpieza de datos"** → merge → `git checkout develop` y `git pull`.
+Título del PR: **"Pruebas automatizadas e integración continua"**.
 
-## Paso 3. PR #2: pipeline CI/CD
+## Paso 2. PR #2: pipeline, registro y variables de entorno
 ```bash
-git checkout -b feature/ci-cd
-git add .github/workflows/ci.yml
-git commit -m "ci: agrega integración continua con ruff y pytest"
-git add .github/workflows/cd.yml .github/workflows/scraping.yml .github/pull_request_template.md
-git commit -m "cd: agrega despliegue en GitHub Pages y scraping manual"
-git push -u origin feature/ci-cd
+git checkout -b feature/pipeline-registro
+git add src/scraper/config.py src/scraper/registro.py .env.example tests/test_config_registro.py
+git commit -m "feat: agrega configuración por variables de entorno y registro (log)"
+git add src/scraper/analisis.py src/scraper/descarga.py src/scraper/pipeline.py scripts/ejecutar_scraping.py data/historial_ejecuciones.csv tests/test_pipeline.py
+git commit -m "feat: agrega auditoría HTTP y pipeline con historial de ejecuciones"
+git push -u origin feature/pipeline-registro
 ```
-Pull request: **"Pipeline de CI/CD con GitHub Actions"**. Desde aquí el PR muestra el chequeo **CI** ✅ → merge → `git checkout develop` y `git pull`.
+Título del PR: **"Pipeline con registro, auditoría HTTP y variables de entorno"**.
 
-## Paso 4. PR #3: lector de Amazon
+## Paso 3. PR #3: aplicación web, Docker y despliegue continuo
 ```bash
-git checkout -b feature/parser-amazon
-git add src/scraper/parser_bs4.py tests/fixtures/amazon_busqueda_muestra.html
-git commit -m "feat: agrega lector del HTML de Amazon con BeautifulSoup"
-git add src/scraper/descarga.py scripts/ejecutar_scraping.py tests/test_parser.py
-git commit -m "feat: agrega descarga con requests, script de scraping y pruebas"
-git push -u origin feature/parser-amazon
+git checkout -b feature/tablero-docker
+git add src/scraper/__init__.py src/scraper/reporte.py tests/test_tablero.py tests/fixtures/historial_ejemplo.csv
+git commit -m "feat: agrega aplicación web interactiva y api/resumen.json"
+git add Dockerfile .dockerignore
+git commit -m "build: agrega imagen de Docker del tablero"
+git add .github/workflows/cd.yml
+git commit -m "cd: despliega en GitHub Pages con prueba de humo del contenedor"
+git push -u origin feature/tablero-docker
 ```
-Pull request: **"Lector de resultados de Amazon"** → esperar ✅ → merge → `git checkout develop` y `git pull`.
+Título del PR: **"Aplicación web, Docker y despliegue continuo"**.
 
-## Paso 5. PR #4: análisis y tablero
+## Paso 4. PR #4: scraping programado
 ```bash
-git checkout -b feature/analisis-tablero
-git add src/scraper/analisis.py data/resultados_amazon.csv
-git commit -m "feat: agrega análisis de indicadores y corrige filtro (JBL + 520)"
-git add src/scraper/reporte.py tests/test_analisis_reporte.py
-git commit -m "feat: agrega generador del tablero web con pruebas"
-git add notebooks/SanmartinPolo_Josue_Analizando_EA1.ipynb
-git commit -m "docs: agrega cuaderno de la Evidencia 1"
-git push -u origin feature/analisis-tablero
+git checkout -b feature/scraping-programado
+git add .github/workflows/scraping_programado.yml
+git commit -m "ci: agrega scraping programado semanal con fecha límite"
+git push -u origin feature/scraping-programado
 ```
-Pull request: **"Análisis y tablero web"** → esperar ✅ → merge → `git checkout develop` y `git pull`.
+Título del PR: **"Scraping programado (miércoles 7 p. m., hasta el 9-dic-2026)"**.
 
-## Paso 6. PR #5: documentación
+## Paso 5. PR #5: documentación y cuaderno
 ```bash
-git checkout -b docs/flujo-devops
-git add docs/flujo_devops.md docs/GUIA_GIT.md
-git commit -m "docs: documenta el flujo DevOps y la guía de Git"
-git push -u origin docs/flujo-devops
+git checkout -b docs/ea3
+git rm --ignore-unmatch docs/flujo_devops.md                      # Reemplazado por docs/AUTOMATIZACION.md
+git add README.md docs/AUTOMATIZACION.md docs/DESPLIEGUE.md docs/GUIA_GIT.md notebooks/SanmartinPolo_Josue_Actividad_EA3.ipynb
+git commit -m "docs: documenta automatización, despliegue y guía de Git (EA3)"
+git push -u origin docs/ea3
+git status                                                         # Debe decir "nothing to commit, working tree clean"
 ```
-Pull request: **"Documentación del flujo DevOps"** → esperar ✅ → merge → `git checkout develop` y `git pull`.
+Título del PR: **"Documentación de la Evidencia 3"**.
 
-## Paso 7. Activar GitHub Pages (una sola vez)
-En GitHub: **Settings → Pages → Build and deployment → Source: GitHub Actions**.
+## Paso 6. Configurar GitHub (una sola vez, antes del release)
+1. **Pages:** en **Settings → Pages → Source**, elige **GitHub Actions**.
+2. **Permisos de los workflows:** en **Settings → Actions → General → Workflow permissions**, elige **Read and write permissions** y luego **Save**.
+3. **Variables (opcional):** en **Settings → Secrets and variables → Actions → Variables → New repository variable**, crea `PRODUCTO` = `JBL Tune 520BT` y `FECHA_LIMITE` = `2026-12-09`.
 
-## Paso 8. PR #6: release a producción (`develop` → `main`)
-1. En GitHub: **Pull requests → New pull request** → **base: main ← compare: develop**.
-2. Título: **"release: versión 1.0.0"** → Create → esperar ✅ → **Merge pull request**.
-3. En la pestaña **Actions** se ejecuta **"CD - Desplegar tablero"**. Al terminar, el enlace del tablero aparece en el paso *desplegar*: `https://TU_USUARIO.github.io/amazon-scraper-jbl/`.
-4. Marca la versión con una etiqueta:
+## Paso 7. PR #6: release a producción
+1. **Abre el PR:** en GitHub, **Pull requests → New pull request**, con **base: main ← compare: develop**.
+2. **Fusiónalo:** título **"release: versión 2.0.0"** → espera el ✅ → **Merge**.
+3. **Despliegue:** en **Actions** corre **CD - Desplegar tablero**, con cuatro trabajos en verde. La aplicación queda en https://robotjsp.github.io/Wedscraping-Optimizado_EA2/
+4. **Marca la versión:**
 ```bash
 git checkout main
 git pull
-git tag -a v1.0.0 -m "Versión 1.0.0: scraper de Amazon con CI/CD"
-git push origin v1.0.0
-git status                                                     # Debe decir "nothing to commit, working tree clean"
+git tag -a v2.0.0 -m "Versión 2.0.0: aplicación web, Docker y scraping programado"
+git push origin v2.0.0
 ```
 
-## Evidencias (capturas para el informe)
-1. **Insights → Network**: gráfico de ramas y fusiones.
-2. **Pull requests → Closed**: los 6 PR fusionados.
-3. Un PR abierto con el chequeo **CI** ✅.
-4. **Actions**: ejecuciones de CI y CD en verde.
-5. El **tablero publicado** en GitHub Pages.
+## Paso 8. Probar la automatización
+1. **Lanza el scraping:** en **Actions → Scraping programado → Run workflow → Run workflow**.
+2. **Revisa el resultado:** al terminar, mira el **resumen** (estado del pipeline) y descarga el artefacto `pipeline-log-N`.
+3. **Despliegue automático:** si guardó datos, se lanza solo **CD - Desplegar tablero**, y el historial del tablero muestra la nueva fila con origen **GitHub Actions**.
+
+## Capturas para el informe
+| Figura | Dónde tomarla |
+|---|---|
+| Actions con CI, CD y Scraping programado en verde | https://github.com/robotjsp/Wedscraping-Optimizado_EA2/actions |
+| Detalle de CD con los 4 trabajos y el enlace | Clic en la ejecución de *CD - Desplegar tablero* |
+| Resumen y artefacto del scraping programado | Clic en la ejecución de *Scraping programado* |
+| Settings → Pages ("Your site is live") | https://github.com/robotjsp/Wedscraping-Optimizado_EA2/settings/pages |
+| Tablero publicado y `api/resumen.json` | https://robotjsp.github.io/Wedscraping-Optimizado_EA2/ |
+| Pull requests cerrados | https://github.com/robotjsp/Wedscraping-Optimizado_EA2/pulls?q=is%3Apr+is%3Aclosed |
+| Gráfico de ramas | https://github.com/robotjsp/Wedscraping-Optimizado_EA2/network |
