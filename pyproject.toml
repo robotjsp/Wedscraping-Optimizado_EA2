@@ -1,0 +1,21 @@
+# Configuración de las herramientas del proyecto
+[project]
+name = "amazon-scraper-jbl"
+version = "2.0.0"
+description = "Web scraping de Amazon para los audífonos JBL Tune 520BT, con CI/CD en GitHub Actions"
+requires-python = ">=3.10"
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]          # Permite importar el paquete "scraper" en las pruebas
+testpaths = ["tests"]         # Carpeta de las pruebas
+
+[tool.ruff]
+line-length = 120             # Largo máximo de cada línea de código
+src = ["src", "tests"]
+extend-exclude = ["notebooks"]  # El cuaderno de la Evidencia 1 se deja tal como se ejecutó
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"] # Errores de estilo, errores lógicos, advertencias y orden de imports
+
+[tool.ruff.lint.per-file-ignores]
+"src/scraper/reporte.py" = ["E501"]  # El HTML del tablero tiene líneas largas
