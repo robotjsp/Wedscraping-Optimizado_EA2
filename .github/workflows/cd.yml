@@ -1,0 +1,111 @@
+# =====================================================================
+# CD - Entrega y despliegue continuo
+# Cuando llega un cambio a main: prueba, empaqueta en Docker, genera la
+# aplicación web y la publica en GitHub Pages (servicio en la nube).
+# =====================================================================
+name: CD - Desplegar tablero
+
+on:
+  push:
+    branches: [main]              # Cada vez que se fusiona algo en la rama de producción
+  workflow_dispatch:              # También se puede lanzar a mano (lo usa el scraping programado)
+
+permissions:
+  contents: read                  # Leer el código
+  pages: write                    # Publicar en GitHub Pages
+  id-token: write                 # Token de identidad que exige GitHub Pages
+
+concurrency:
+  group: pages                    # Un solo despliegue a la vez
+  cancel-in-progress: false       # Si hay uno en curso, el nuevo espera (no lo cancela a la mitad)
+
+jobs:
+  # ---------------------------------------------------------------
+  # Trabajo 1: pruebas otra vez (si fallan, NO se despliega nada)
+  # ---------------------------------------------------------------
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - name: Pruebas automatizadas
+        run: pytest -q
+
+  # ---------------------------------------------------------------
+  # Trabajo 2: imagen de Docker + prueba de humo del contenedor
+  # (corrige el scraping_ci.yml de referencia, que no tenía "on:",
+  #  dependía de un trabajo de otro archivo y no tenía Dockerfile)
+  # ---------------------------------------------------------------
+  docker:
+    needs: pruebas                # Solo corre si las pruebas pasaron
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Construir la imagen de Docker
+        run: docker build --build-arg VERSION=${GITHUB_SHA::7} -t tablero-jbl:${GITHUB_SHA::7} .
+
+      - name: Arrancar el contenedor
+        run: docker run -d --name tablero -p 8000:8000 tablero-jbl:${GITHUB_SHA::7}
+
+      - name: Prueba de humo (el servicio responde)
+        run: |
+          for intento in 1 2 3 4 5 6 7 8 9 10; do                  # Espera hasta 10 s a que arranque
+            curl -fs http://localhost:8000/api/resumen.json && break
+            sleep 1
+          done
+          curl -fs http://localhost:8000/api/resumen.json | grep '"estado": "ok"'   # El JSON dice "ok"
+          curl -fs http://localhost:8000/ | grep -q "JBL Tune 520BT"                # La página carga
+
+      - name: Registro del contenedor y limpieza
+        if: always()              # Se ejecuta aunque un paso anterior falle
+        run: |
+          docker logs tablero || true
+          docker rm -f tablero || true
+
+  # ---------------------------------------------------------------
+  # Trabajo 3: generar la aplicación web (carpeta site/)
+  # ---------------------------------------------------------------
+  construir:
+    needs: pruebas
+    runs-on: ubuntu-latest
+    env:
+      PYTHONPATH: src             # Variable de entorno: dónde está el paquete "scraper"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: Generar el tablero
+        run: python -m scraper.reporte --salida site
+      - name: Configurar GitHub Pages
+        uses: actions/configure-pages@v5
+      - name: Subir el sitio como artefacto de Pages
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  # ---------------------------------------------------------------
+  # Trabajo 4: publicar en GitHub Pages
+  # ---------------------------------------------------------------
+  desplegar:
+    needs: [construir, docker]    # Solo si el sitio se generó y el contenedor funcionó
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.despliegue.outputs.page_url }}   # Enlace que aparece en el resumen del workflow
+    steps:
+      - name: Publicar en GitHub Pages
+        id: despliegue
+        uses: actions/deploy-pages@v4
+
+      - name: Verificar el sitio publicado
+        run: |
+          sleep 15                                                     # Tiempo para que Pages propague
+          curl -fsS "${{ steps.despliegue.outputs.page_url }}api/resumen.json"
