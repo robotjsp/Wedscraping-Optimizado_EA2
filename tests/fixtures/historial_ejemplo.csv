@@ -1,0 +1,3 @@
+fecha_utc,origen,producto,codigo_http,estado,resultados,del_articulo,precio_min_usd
+2026-10-28,Colab (Evidencia 1 - BeautifulSoup),JBL Tune 520BT,200,actualizado,16,6,29.00
+2026-10-28,Colab (Evidencia 1 - Scrapy),JBL Tune 520BT,503,bloqueado,0,0,
