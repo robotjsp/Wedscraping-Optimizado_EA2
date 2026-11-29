@@ -31,7 +31,7 @@ def indicadores(df_articulo):
     n = len(df_articulo)  # Número de publicaciones
 
     def pct(serie):  # Porcentaje de valores verdaderos
-        return round(100 * serie.mean(), 1) if n else 0.0
+        return round(float(100 * serie.mean()), 1) if n else 0.0  # float(): número normal de Python
 
     return {
         "publicaciones": n,  # Publicaciones únicas del artículo
