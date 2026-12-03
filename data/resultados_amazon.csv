@@ -1,13 +1,17 @@
 asin,titulo,precio_actual,precio_anterior,descuento_pct,calificacion,opiniones,comprados_mes,prime,envio_gratis,patrocinado,enlace,herramienta,fuente
-B0C1HGKNG7,JBL Tune 520BT - Auriculares inalámbricos…,59.95,,,4.6,16400,50,False,True,False,https://www.amazon.com/dp/B0C1HGKNG7,BeautifulSoup,en vivo
-B0GHY4PR3N,JBL Tune 530BT - Auriculares inalámbricos con…,39.95,59.95,33,4.3,200,2000,False,True,False,https://www.amazon.com/dp/B0GHY4PR3N,BeautifulSoup,en vivo
-B0D9KX6Z65,JBL JBLT520BTBLUAM-Z Tune 520BT Auriculares…,34.44,,,4.6,714,200,False,True,False,https://www.amazon.com/dp/B0D9KX6Z65,BeautifulSoup,en vivo
-B0CQ1HP3RX,JBL Tune 520BT - Auriculares inalámbricos en…,,,,4.6,16400,50,False,False,False,https://www.amazon.com/dp/B0CQ1HP3RX,BeautifulSoup,en vivo
-B0CGMV5TMR,JBL Tune 520BT - Auriculares inalámbricos en…,,,,4.6,16400,50,False,False,False,https://www.amazon.com/dp/B0CGMV5TMR,BeautifulSoup,en vivo
-B0D9KS8RNN,JBL JBLT520BTWHTAM-Z Tune 520BT Auriculares…,29.0,59.95,52,4.6,714,200,False,True,False,https://www.amazon.com/dp/B0D9KS8RNN,BeautifulSoup,en vivo
-B0CTBCDD6D,JBL Tune 720BT - Auriculares inalámbricos con…,89.95,,,4.5,15800,4000,False,True,False,https://www.amazon.com/dp/B0CTBCDD6D,BeautifulSoup,en vivo
-B0GHY652MM,JBL Tune 530BT - Auriculares Bluetooth en la…,39.95,59.95,33,4.3,200,500,False,True,False,https://www.amazon.com/dp/B0GHY652MM,BeautifulSoup,en vivo
-B08WM298TV,JBL Tune 510BT - Auriculares Bluetooth con…,49.95,,,4.5,94300,500,False,True,False,https://www.amazon.com/dp/B08WM298TV,BeautifulSoup,en vivo
-B08WM3LJQB,JBL Tune 510BT: Auriculares inalámbricos con…,36.72,38.54,5,4.6,8300,500,False,True,False,https://www.amazon.com/dp/B08WM3LJQB,BeautifulSoup,en vivo
-B0H5SRR9H9,JBL Tune 520BT - Auriculares inalámbricos en…,44.99,,,5.0,4,,False,True,False,https://www.amazon.com/dp/B0H5SRR9H9,BeautifulSoup,en vivo
-B0BS1RT9S2,Sony WH-CH520 - Auriculares inalámbricos Bluetooth…,38.0,69.99,46,4.4,36200,10000,False,True,False,https://www.amazon.com/dp/B0BS1RT9S2,BeautifulSoup,en vivo
+B0C1HGKNG7,"JBL Tune 520BT - Auriculares inalámbricos supraaurales, hasta 57H de duración de batería y carga rápida, diseño ligero, cómodo y plegable, llamadas manos libres con Voice Aware (Negro)",,,,4.6,16800,500.0,False,False,False,https://www.amazon.com/dp/B0C1HGKNG7,BeautifulSoup,en vivo
+B0GHY4PR3N,JBL Tune 530BT (2026) - Auriculares inalámbricos Bluetooth en la oreja,29.95,59.95,50.0,4.4,424,10000.0,False,True,False,https://www.amazon.com/dp/B0GHY4PR3N,BeautifulSoup,en vivo
+B0GMSKV7GK,JBL Tune 530BT (2026) - Auriculares inalámbricos Bluetooth en la oreja,29.95,59.95,50.0,4.4,424,10000.0,False,True,False,https://www.amazon.com/dp/B0GMSKV7GK,BeautifulSoup,en vivo
+B0CBL1TQMP,"JBL Tune 520BT - Auriculares inalámbricos tipo orejera, hasta 57H de duración de batería y carga rápida, diseño ligero, cómodo y plegable, llamadas manos libres con Voice Aware (Blanco)",,,,4.6,16800,,False,False,False,https://www.amazon.com/dp/B0CBL1TQMP,BeautifulSoup,en vivo
+B0GHY652MM,JBL Tune 530BT (2026) - Auriculares inalámbricos Bluetooth en la oreja,29.95,59.95,50.0,4.4,424,10000.0,False,True,False,https://www.amazon.com/dp/B0GHY652MM,BeautifulSoup,en vivo
+B0GHY16FHK,JBL Tune 530BT (2026) - Auriculares inalámbricos Bluetooth en la oreja,29.95,59.95,50.0,4.4,424,10000.0,False,True,False,https://www.amazon.com/dp/B0GHY16FHK,BeautifulSoup,en vivo
+B0GV1X9P2J,JBL Tune 680NC (2026): Auriculares inalámbricos con cancelación de ruido en,49.95,109.95,55.0,4.2,92,5000.0,False,True,False,https://www.amazon.com/dp/B0GV1X9P2J,BeautifulSoup,en vivo
+B08WM3LJQB,JBL Tune 510BT: Auriculares inalámbricos con sonido Purebass - Negro,37.99,49.95,24.0,4.6,8400,1000.0,False,True,False,https://www.amazon.com/dp/B08WM3LJQB,BeautifulSoup,en vivo
+B0GMV6MYHG,JBL Tune 730BT (2026): Auriculares inalámbricos sobre la oreja Bluetooth®,49.95,89.95,44.0,4.4,352,8000.0,False,True,False,https://www.amazon.com/dp/B0GMV6MYHG,BeautifulSoup,en vivo
+B0GMSKP6QN,JBL Tune 730BT (2026): Auriculares inalámbricos sobre la oreja Bluetooth®,49.95,89.95,44.0,4.4,352,4000.0,False,True,False,https://www.amazon.com/dp/B0GMSKP6QN,BeautifulSoup,en vivo
+B0BS1RT9S2,Sony WH-CH520 - Auriculares inalámbricos Bluetooth con micrófono,69.99,,,4.4,37000,10000.0,False,True,False,https://www.amazon.com/dp/B0BS1RT9S2,BeautifulSoup,en vivo
+B08WM298TV,"JBL Tune 510BT - Auriculares Bluetooth con hasta 40 horas de batería, micrófono para llamadas, plegables y cómodos, compatibles con Android y iOS (Blanco)",49.95,,,4.5,94600,500.0,False,True,False,https://www.amazon.com/dp/B08WM298TV,BeautifulSoup,en vivo
+B0GMSPQWJH,JBL Tune 730BT (2026): Auriculares inalámbricos sobre la oreja Bluetooth®,49.95,89.95,44.0,4.4,352,5000.0,False,True,False,https://www.amazon.com/dp/B0GMSPQWJH,BeautifulSoup,en vivo
+B0GMTNSFR3,JBL Tune 730BT (2026): Auriculares inalámbricos sobre la oreja Bluetooth®,49.95,89.95,44.0,4.4,352,10000.0,False,True,False,https://www.amazon.com/dp/B0GMTNSFR3,BeautifulSoup,en vivo
+B0CTBCDD6D,"JBL Tune 720BT - Auriculares inalámbricos con cancelación de ruido, con sonido JBL Pure Bass, Bluetooth 5.3, hasta 76 horas de duración de batería y carga rápida, diseño ligero, cómodo y plegable",49.95,89.95,44.0,4.5,16200,4000.0,False,True,False,https://www.amazon.com/dp/B0CTBCDD6D,BeautifulSoup,en vivo
+B0CXG9TMQ9,"JBL JBLT520BTBLKAM-Z Tune 520BT Auriculares inalámbricos supraaurales, Negro - (Renovado)",29.99,,,4.6,739,,False,True,False,https://www.amazon.com/dp/B0CXG9TMQ9,BeautifulSoup,en vivo
